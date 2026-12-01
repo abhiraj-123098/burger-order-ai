@@ -41,7 +41,21 @@ public class OrderServiceImpl implements OrderService {
     public AiResponse generateStatusMessage(
             Integer orderId) {
 
-        return null;
+        OrderEntity order = getOrder(orderId);
+
+        String orderContext = "Order ID: " + order.getOrderId()
+                + "\nBurger Name: " + order.getBurgerName()
+                + "\nQuantity: " + order.getQuantity()
+                + "\nTotal Cost: " + order.getTotalCost()
+                + "\nDelivery Address: " + order.getDeliveryAddress()
+                + "\nOrder Status: " + order.getOrderStatus()
+                + "\nOrder Time: " + order.getOrderTime();
+
+        String message = orderAiClient.generate(
+                promptProvider.statusMessagePrompt(),
+                orderContext);
+
+        return new AiResponse(order.getOrderId(), message);
     }
 
     /*
@@ -62,7 +76,22 @@ public class OrderServiceImpl implements OrderService {
     public AiResponse generateCancellationAdvice(
             Integer orderId) {
 
-        return null;
+        OrderEntity order = getOrder(orderId);
+
+        // Business rule decided in code, not by the AI
+        boolean eligibleForCancellation = OrderStatus.PLACED.name()
+                .equalsIgnoreCase(order.getOrderStatus());
+
+        String orderContext = "Order ID: " + order.getOrderId()
+                + "\nBurger Name: " + order.getBurgerName()
+                + "\nOrder Status: " + order.getOrderStatus()
+                + "\nEligible for Cancellation: " + (eligibleForCancellation ? "YES" : "NO");
+
+        String message = orderAiClient.generate(
+                promptProvider.cancellationAdvicePrompt(),
+                orderContext);
+
+        return new AiResponse(order.getOrderId(), message);
     }
 
     /*
@@ -76,6 +105,8 @@ public class OrderServiceImpl implements OrderService {
     private OrderEntity getOrder(
             Integer orderId) {
 
-        return null;
+        return orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(
+                        "Order not found for ID: " + orderId));
     }
 }

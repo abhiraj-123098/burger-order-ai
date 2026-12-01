@@ -16,7 +16,7 @@ public class OrderAiClient {
   public OrderAiClient(
       ChatClient.Builder chatClientBuilder) {
 
-    this.chatClient = null;
+    this.chatClient = chatClientBuilder.build();
   }
 
   /*
@@ -31,6 +31,12 @@ public class OrderAiClient {
       String basicPrompt,
       String orderContext) {
 
-    return null;
+    return chatClient.prompt()
+        .system(basicPrompt)
+        .user(user -> user
+            .text("Order context:\n{orderContext}")
+            .param("orderContext", orderContext))
+        .call()
+        .content();
   }
 }
