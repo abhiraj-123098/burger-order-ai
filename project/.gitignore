@@ -1,0 +1,8 @@
+target/
+*.log
+.idea/
+.vscode/
+#### Added by HackerRank ####
+score.sh
+src/test/java/com/hackerrank/burger/hidden/BurgerAIScoringTest.java
+#### Added by HackerRank ####
